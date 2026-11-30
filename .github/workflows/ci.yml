@@ -26,3 +26,14 @@ jobs:
 
       - name: Terminal view
         run: /usr/bin/python3 -m ram_monitor --list --top 5
+
+      - name: Build the .deb, install it with apt, run it
+        run: |
+          sudo apt-get install -y lintian
+          sh packaging/build-deb.sh
+          lintian --fail-on warning dist/ram-monitor_*_all.deb
+          sudo apt-get install -y ./dist/ram-monitor_*_all.deb
+          ram-monitor --version
+          ram-monitor --list --top 3
+          sudo apt-get remove -y ram-monitor
+          test ! -e /usr/share/ram-monitor

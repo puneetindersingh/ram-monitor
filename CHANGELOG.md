@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-11-30)
+
+- .deb package for Linux Mint, Ubuntu and Debian (`packaging/build-deb.sh`), attached to each release.
+- Fix: a process inside a collapsed group can now be selected (search results and End task).
+- `python3-gi-cairo` is listed as a dependency; without it the graph and memory bar could not draw.
+- README rewritten with install steps for the .deb and answers to common questions.
+
 ## 1.0.0 (2026-11-30)
 
 First release.

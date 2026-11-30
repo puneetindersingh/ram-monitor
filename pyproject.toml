@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ram-monitor"
-version = "1.0.0"
+version = "1.0.1"
 description = "See which apps use your memory on Linux, grouped like Windows Task Manager"
 readme = "README.md"
 license = { text = "MIT" }

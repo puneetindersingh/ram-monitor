@@ -1,27 +1,40 @@
-# RAM Monitor
+# RAM Monitor for Linux
 
-See which apps are using your memory on Linux, grouped the way Windows Task Manager groups them.
+**A Windows-style Task Manager for Linux that shows RAM usage per app.** Chrome, Firefox, VS Code and every other app get one row with one honest memory total, and you can expand the row to see the processes inside. Tested on Linux Mint 22 and Ubuntu 24.04; it needs only Python and GTK 3, so Debian, Fedora and Arch should work too.
 
-![RAM Monitor with Google Chrome expanded into its processes](docs/screenshot.png)
+![RAM Monitor for Linux showing memory per app, with Google Chrome expanded into tabs, extensions and GPU process](docs/screenshot.png)
 
-Most Linux task managers list every process on its own line. Open Chrome with a few tabs and you get thirty `chrome` rows, and if you add them up the total is wrong, because each row counts the memory Chrome's processes share with each other again and again. RAM Monitor puts each app on one row with an honest total, and you can expand the row to see what is inside.
+Coming from Windows, the first thing you miss on Linux is Task Manager. Linux Mint's System Monitor and tools like htop list every process on its own line, so Chrome with a few tabs open turns into thirty `chrome` rows. Add those rows up and the total is wrong too, because each row counts the memory Chrome's processes share all over again. RAM Monitor groups processes by app the way Windows does and adds them up correctly.
 
-## What it does
+## Features
 
-- **One row per app.** Chrome, Firefox, VS Code, Flatpak apps and systemd services each show as one line with the total for all their processes. Expand a row to see the processes, labelled by job: tab, extension, GPU, network service, crash reporter.
-- **Honest memory figures.** The Memory column is PSS (proportional set size): memory shared between processes is split between them instead of being counted in full for each one, so app totals add up.
-- **Apps, Background processes, System processes**, like Windows. An app is anything with a window on the taskbar. System processes belong to other users (root, services).
-- **Where your RAM went.** A bar splits physical memory into programs, shared memory, kernel, compressed swap (zram), cache and free. If memory looks full but most of it is cache, you can see that at a glance.
-- **Memory pressure.** Shows how often programs had to wait for memory in the last 10 seconds. 0% means you are fine, even when the "in use" number looks high.
-- CPU and disk columns with Task Manager style shading, totals in the column headers, a memory history graph, search, and End task.
-- Separate browser profiles and headless browsers (from scrapers or test tools) show as separate instances under the browser.
-- A terminal view: `ram-monitor --list`, or `--json` for scripts.
+- **RAM usage per application.** One row per app with the total for all its processes: Chrome, Firefox, Electron apps, Flatpak apps, systemd services. Expand a row to see each process, labelled by job: tab, extension, GPU, network service, crash reporter.
+- **Real memory figures.** Memory is shown as PSS (proportional set size). Memory shared between processes is split between them instead of counted in full for each, so app totals add up.
+- **Apps, Background processes and System processes,** the same three sections as Windows Task Manager. An app is anything with a window on the taskbar.
+- **Find out what is using your RAM.** A bar splits physical memory into programs, shared memory, kernel, compressed swap (zram), cache and free memory, so "RAM is full" and "RAM is full of cache" look different.
+- **Memory pressure.** Shows how often programs had to wait for memory in the last 10 seconds. At 0% your system is fine even if the "in use" figure looks high.
+- **End task,** with a check that the process is still the one you selected, and a warning before you end a part of the desktop.
+- CPU and disk columns with Task Manager style shading, column totals, a memory history graph, search, and separate rows for each browser profile or headless browser.
+- **Terminal view** for servers and scripts: `ram-monitor --list` or `ram-monitor --json`.
 
-It reads `/proc` directly and has no dependencies beyond Python and GTK 3, which most desktop distributions already ship.
+It reads `/proc` directly and needs nothing beyond Python and GTK 3.
 
 ## Install
 
-You need Python 3.8 or newer with the GTK 3 and cairo bindings (PyGObject). Linux Mint ships them already, since its own tools use them. Elsewhere:
+### Linux Mint, Ubuntu, Debian: .deb package
+
+Download `ram-monitor_<version>_all.deb` from the [latest release](https://github.com/puneetindersingh/ram-monitor/releases/latest) and double-click it, or from a terminal:
+
+```sh
+wget https://github.com/puneetindersingh/ram-monitor/releases/download/v1.0.1/ram-monitor_1.0.1_all.deb
+sudo apt install ./ram-monitor_1.0.1_all.deb
+```
+
+apt installs the GTK packages it needs. RAM Monitor then appears in the app menu.
+
+### Any distribution: from source
+
+Install Python 3.8+ with GTK 3 and cairo bindings:
 
 | Distribution | Command |
 | --- | --- |
@@ -37,11 +50,18 @@ cd ram-monitor
 ./install.sh
 ```
 
-This installs for your user only, into `~/.local`, and adds RAM Monitor to the app menu. For all users: `sudo PREFIX=/usr/local ./install.sh`. To remove it: `./install.sh --uninstall` (with the same `PREFIX`).
+This installs for your user into `~/.local` and adds a menu entry. For all users: `sudo PREFIX=/usr/local ./install.sh`. To remove: `./install.sh --uninstall`. To try it without installing: `python3 -m ram_monitor`.
 
-To try it without installing, run `python3 -m ram_monitor` from the folder.
+## Open it with Ctrl+Shift+Esc, like on Windows
 
-## Using it
+Linux Mint does not bind Ctrl+Shift+Esc out of the box, so add it once:
+
+- **Linux Mint (Cinnamon):** System Settings, Keyboard, Shortcuts, Custom Shortcuts, Add custom shortcut. Command `ram-monitor`, then set the keys to Ctrl+Shift+Esc.
+- **Ubuntu (GNOME):** Settings, Keyboard, View and Customize Shortcuts, Custom Shortcuts, then the same command and keys.
+
+If RAM Monitor is already open, the shortcut brings its window to the front.
+
+## Keyboard and mouse
 
 | Key | Action |
 | --- | --- |
@@ -52,11 +72,11 @@ To try it without installing, run `python3 -m ram_monitor` from the folder.
 | F5 or Ctrl+R | Refresh now |
 | Ctrl+Q | Quit |
 
-Right-click a row for End task, Open file location, Copy command line and Copy PID. The menu sets the update speed (1, 2 or 5 seconds, or paused), switches between grouped and one-row-per-process views, and keeps the window on top.
+Right-click a row for End task, Open file location, Copy command line and Copy PID. The menu sets the update speed (1, 2 or 5 seconds, or paused), switches to one row per process, and keeps the window on top.
 
-**End task** asks first, then sends the processes a normal request to close (SIGTERM). Anything still running three seconds later is stopped (SIGKILL), which is what Windows does. Before every signal it checks that the PID still belongs to the same process, so a row that is a few seconds old cannot hit a different program that reused the number. Ending a desktop component such as `cinnamon`, `Xorg` or `pipewire` gets an extra warning. Processes owned by another user need your password (through `pkexec`).
+**End task** first asks the app to close (SIGTERM), and anything still running three seconds later is stopped (SIGKILL), as on Windows. Before each signal it checks the PID still belongs to the same process, so an old row cannot hit a different program that reused the number. Processes owned by another user ask for your password through `pkexec`.
 
-### Terminal
+## Terminal view
 
 ```text
 $ ram-monitor --list --top 3
@@ -70,44 +90,67 @@ Emote                                              5   109.7 MB     0%
 ...
 ```
 
-`ram-monitor --json` prints the same tree as JSON, and `--flat` gives one row per process.
+`--json` prints the same tree as JSON, and `--flat` gives one row per process.
 
-## How it decides what belongs together
+## Questions
 
-1. **Desktop launch scopes.** Current desktops such as GNOME, KDE Plasma and Cinnamon start each app in its own systemd scope, such as `app-com.google.Chrome-1234.scope`. RAM Monitor matches the scope to the app's `.desktop` file for its name and icon. Other programs that happen to run inside the scope, like a helper an app started, keep their own row.
-2. **Flatpak sandboxes** (`app-flatpak-<id>-<n>.scope`) are always one app, whatever runs inside.
+### Is there a Task Manager like Windows for Linux Mint?
+
+Linux Mint ships System Monitor, which lists processes one by one. RAM Monitor is the closer match to Windows Task Manager: apps grouped into one row each, Apps and Background processes sections, End task, and Ctrl+Shift+Esc if you set the shortcut above.
+
+### How do I see RAM usage per application on Linux?
+
+Open RAM Monitor and sort by Memory (the default). Each row is one app with every one of its processes added up. From a terminal, `ram-monitor --list` prints the same list. Tools like `ps`, `top` and htop show per-process RSS, which counts shared libraries and shared memory in every process, so their numbers do not add up per app.
+
+### Why does Chrome use so much memory on Linux?
+
+Chrome runs each site, extension and helper in its own process. Some of that memory is real use, and some is memory those processes share. Tools that add up RSS count the shared part once per process and overstate Chrome. RAM Monitor uses PSS, so the Chrome row is a fair total, and expanding it shows which tabs and extensions use the most. Chrome does not tell other programs which tab a process belongs to; for tab names, use Chrome's own task manager (Shift+Esc inside Chrome).
+
+### Why is my RAM almost full when nothing is open?
+
+Linux keeps recently used files in memory as cache, and gives it back as soon as a program needs it. Look at "Available" in RAM Monitor, at the green Cache part of the memory bar, and at Pressure. If pressure is 0%, the memory is doing its job.
+
+### How is this different from htop or GNOME System Monitor?
+
+Both list every process separately, so an app like Chrome is spread over dozens of rows, and htop's memory columns are per-process resident memory (RSS). RAM Monitor groups processes into apps, shows PSS so totals are fair, explains where the rest of RAM went (cache, kernel, zram), and puts End task one key away. htop is still the better tool over SSH; `ram-monitor --list` covers the quick "what is using my memory" question there.
+
+## How it groups processes
+
+1. **Desktop launch scopes.** GNOME, KDE Plasma and Cinnamon start each app in its own systemd scope, such as `app-com.google.Chrome-1234.scope`. RAM Monitor matches the scope to the app's `.desktop` file for its name and icon. Other programs that run inside the scope, like a helper an app started, keep their own row.
+2. **Flatpak sandboxes** (`app-flatpak-<id>-<n>.scope`) are always one app.
 3. **systemd services** are one row per unit, named by the unit's `Description=`.
-4. **Programs shipped together.** A helper installed in the same folder as the main binary joins it (Chrome's `chrome_crashpad_handler` beside `chrome`).
-5. **Interpreters** are named by what they run: `python3 report.py`, `node my-server (index.js)`.
-6. Otherwise, by executable.
+4. **Programs installed together.** A helper in the same folder as the main binary joins it, such as Chrome's `chrome_crashpad_handler` next to `chrome`.
+5. **Scripts** are named by what they run: `python3 report.py`, `node my-server (index.js)`.
+6. Everything else by executable name.
 
 ## Reading the numbers
 
-- **Memory (PSS)**: the process's private memory plus its fair share of anything shared. This is the number to compare.
-- **Private**: memory only this process uses. Ending it frees at least this much. Shown in the tooltip.
-- **Resident (RSS)**: everything mapped in RAM including shared libraries. Adding RSS across processes double counts, which is why other tools show inflated totals.
-- The app totals do not add up to "in use". The difference is the kernel, drivers, GPU memory and shared memory that no single process owns. The bar at the top shows those parts.
-- A `~` before a figure means it is estimated from RSS: the process belongs to another user, so its shared memory could not be split without root. Disk figures for those processes are blank for the same reason.
+- **Memory (PSS):** private memory plus a fair share of anything shared. Compare apps by this number.
+- **Private:** memory only this process uses; ending it frees at least this much. Shown in the tooltip.
+- **Resident (RSS):** everything mapped into RAM including shared libraries. Adding RSS across processes double counts.
+- App totals do not add up to "in use". The rest is the kernel, drivers, GPU memory and shared memory no single process owns, and the memory bar shows those parts.
+- A `~` before a figure means it is estimated from RSS: the process belongs to another user, so its shared memory cannot be split without root. Disk figures for those processes are blank for the same reason.
 
-Exact PSS is costly to read (the kernel walks the page tables, about 0.3 s for a full pass on a busy desktop), so RAM Monitor re-reads it only for processes whose memory changed. A refresh then costs 12 to 20 ms of CPU with about 220 processes running.
+Reading exact PSS makes the kernel walk the page tables, about 0.3 s for every process on a busy desktop. RAM Monitor re-reads it only for processes whose memory changed, so a refresh costs 12 to 20 ms of CPU with about 220 processes running.
 
 ## Limits
 
-- **Wayland:** the window list is not available to other apps, so the Apps section falls back to desktop launch scopes and Flatpaks. Everything else works the same.
-- Chrome does not tell other programs which tab a renderer process belongs to. For per-tab memory, use Chrome's own task manager (Shift+Esc).
-- Per-process network use needs root or packet capture, so there is no network column.
+- **Wayland:** apps cannot see other apps' windows, so the Apps section is decided from desktop launch scopes and Flatpaks. Everything else works the same.
+- No per-tab names for browsers (see the Chrome question above).
+- No network column: per-process network use needs root or packet capture.
 
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests -t .                      # core tests
-RAM_MONITOR_GUI_TESTS=1 xvfb-run -a python3 -m unittest tests.test_gui   # window tests on a virtual display
+python3 -m unittest discover -s tests -t .                                   # core tests
+RAM_MONITOR_GUI_TESTS=1 xvfb-run -a python3 -m unittest tests.test_gui       # window tests, virtual display
 ruff check .
+sh packaging/build-deb.sh                                                    # builds dist/ram-monitor_<version>_all.deb
 ```
 
-The window tests open a real window, so run them on a virtual display (`xvfb-run`), not your desktop. The code is split so the parts that read `/proc` and group processes (`procfs.py`, `apps.py`, `grouping.py`) have no GTK in them and are tested with fake `/proc` trees.
+Run the window tests on a virtual display (`xvfb-run`), not your desktop. The parts that read `/proc` and group processes (`procfs.py`, `apps.py`, `grouping.py`) contain no GTK and are tested against fake `/proc` trees.
 
-![Dark theme](docs/screenshot-dark.png)
+![RAM Monitor for Linux in a dark theme](docs/screenshot-dark.png)
 
 ## Credits
 
