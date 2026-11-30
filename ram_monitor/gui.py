@@ -797,6 +797,7 @@ class MainWindow(Gtk.ApplicationWindow):
             return
         path = self._view_path(key)
         if path is not None:
+            self.view.expand_to_path(path)  # rows inside a collapsed group cannot be selected
             self.view.get_selection().select_path(path)
 
     def on_selection(self, selection):

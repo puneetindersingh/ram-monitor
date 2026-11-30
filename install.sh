@@ -17,11 +17,11 @@ if [ "$1" = "--uninstall" ]; then
     exit 0
 fi
 
-if ! python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk" 2>/dev/null; then
-    echo "RAM Monitor needs Python 3 with GTK 3 bindings (PyGObject). Install them first:"
-    echo "  Debian, Ubuntu, Mint:  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-wnck-3.0"
-    echo "  Fedora:                sudo dnf install python3-gobject gtk3 libwnck3"
-    echo "  Arch:                  sudo pacman -S python-gobject gtk3 libwnck3"
+if ! python3 -c "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk; gi.require_foreign('cairo')" 2>/dev/null; then
+    echo "RAM Monitor needs Python 3 with GTK 3 and cairo bindings (PyGObject). Install them first:"
+    echo "  Debian, Ubuntu, Mint:  sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-wnck-3.0"
+    echo "  Fedora:                sudo dnf install python3-gobject python3-cairo gtk3 libwnck3"
+    echo "  Arch:                  sudo pacman -S python-gobject python-cairo gtk3 libwnck3"
     exit 1
 fi
 if ! python3 -c "import gi; gi.require_version('Wnck', '3.0')" 2>/dev/null; then

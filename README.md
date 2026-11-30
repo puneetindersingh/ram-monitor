@@ -21,13 +21,13 @@ It reads `/proc` directly and has no dependencies beyond Python and GTK 3, which
 
 ## Install
 
-You need Python 3.8 or newer with the GTK 3 bindings (PyGObject). Linux Mint ships them already, since its own tools use them. Elsewhere:
+You need Python 3.8 or newer with the GTK 3 and cairo bindings (PyGObject). Linux Mint ships them already, since its own tools use them. Elsewhere:
 
 | Distribution | Command |
 | --- | --- |
-| Debian, Ubuntu, Mint | `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-wnck-3.0` |
-| Fedora | `sudo dnf install python3-gobject gtk3 libwnck3` |
-| Arch | `sudo pacman -S python-gobject gtk3 libwnck3` |
+| Debian, Ubuntu, Mint | `sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-wnck-3.0` |
+| Fedora | `sudo dnf install python3-gobject python3-cairo gtk3 libwnck3` |
+| Arch | `sudo pacman -S python-gobject python-cairo gtk3 libwnck3` |
 
 Then:
 

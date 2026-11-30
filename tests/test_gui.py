@@ -137,6 +137,8 @@ class WindowTests(unittest.TestCase):
             node = find(self.win.nodes)
             self.assertIsNotNone(node)
             self.assertEqual([p.pid for p in node.procs], [child.pid])  # never more than our child
+            self.win.lookup_action("collapse-all").activate(None)  # the row may sit inside a collapsed group
+            self.pump(0.1)
             self.win._select_key(node.key)
             self.assertIs(self.win._selected_node(), node)
             original = self.Gtk.MessageDialog.run
