@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Launcher: works from a checkout (bin/ beside ram_monitor/) and after install.sh
+(PREFIX/bin beside PREFIX/share/ram-monitor/ram_monitor)."""
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+for candidate in (os.path.join(here, "..", "share", "ram-monitor"), os.path.join(here, "..")):
+    if os.path.isdir(os.path.join(candidate, "ram_monitor")):
+        sys.path.insert(0, os.path.abspath(candidate))
+        break
+
+from ram_monitor.__main__ import main  # noqa: E402
+
+sys.exit(main())

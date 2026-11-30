@@ -1,0 +1,5 @@
+"""RAM Monitor: see which apps use your memory, grouped like Windows Task Manager."""
+__version__ = "1.0.0"
+APP_ID = "io.github.puneetindersingh.RamMonitor"
+APP_NAME = "RAM Monitor"
+WEBSITE = "https://github.com/puneetindersingh/ram-monitor"

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GTK 3, Wnck and a virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-3.0 gir1.2-wnck-3.0 xvfb dbus-x11
+
+      - name: Lint
+        run: pipx run ruff check .
+
+      - name: Tests (including the window, on a virtual display)
+        env:
+          RAM_MONITOR_GUI_TESTS: "1"
+          NO_AT_BRIDGE: "1"
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -t . -v
+
+      - name: Terminal view
+        run: /usr/bin/python3 -m ram_monitor --list --top 5

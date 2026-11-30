@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=RAM Monitor
+GenericName=Task Manager
+Comment=See which apps use your memory, grouped like Windows Task Manager
+Exec=ram-monitor
+Icon=io.github.puneetindersingh.RamMonitor
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=task;manager;memory;ram;process;monitor;end;kill;
+StartupNotify=true
+StartupWMClass=ram-monitor
